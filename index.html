@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0630">
+<title>¿Quién sabe de ciencia?</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{--cian:#22d3ee;--mor:#a855f7;--oro:#fbbf24;--ok:#16a34a;--mal:#dc2626;--txt:#f8fafc}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);
+    background:#060a2e}
+  body{background:
+    radial-gradient(circle at 50% -10%,rgba(168,85,247,.55) 0,transparent 55%),
+    radial-gradient(circle at 100% 40%,rgba(34,211,238,.18) 0,transparent 45%),
+    radial-gradient(circle at 0% 80%,rgba(168,85,247,.22) 0,transparent 45%),
+    linear-gradient(180deg,#1a0a52 0,#0a0f4a 50%,#050a2a 100%);background-attachment:fixed}
+  #app{max-width:520px;margin:0 auto;min-height:100vh;padding:14px 16px 26px;display:flex;flex-direction:column}
+  .screen{display:none;flex:1;flex-direction:column;animation:in .3s ease}
+  .screen.on{display:flex}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  p{line-height:1.45;margin:.4rem 0}
+  .center{text-align:center;align-items:center;justify-content:center}
+
+  /* Formas hexagonales con borde de neón */
+  .hex{--c:16px;position:relative;display:block;width:100%;border:0;padding:2px;
+    background:linear-gradient(90deg,var(--cian),var(--mor),var(--cian));
+    clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%);
+    filter:drop-shadow(0 0 6px rgba(34,211,238,.6))}
+  .hex>.in{display:block;background:linear-gradient(180deg,#16206e,#090e3b);
+    clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%)}
+
+  /* Insignia del título */
+  .badge{display:inline-block;text-align:center;padding:10px 26px 12px;border-radius:50px;border:2px solid var(--oro);
+    background:linear-gradient(180deg,#2a1a8a,#0e0a4a);box-shadow:0 0 18px rgba(251,191,36,.45),inset 0 0 12px rgba(168,85,247,.5)}
+  .badge small{display:block;font-size:.8rem;letter-spacing:.08rem}
+  .badge b{display:block;font-size:1.9rem;line-height:1;color:var(--oro);letter-spacing:.05rem;text-shadow:0 0 12px rgba(251,191,36,.7)}
+  .logoimg{width:min(78vw,320px);height:auto;margin:.2rem 0 .6rem;filter:drop-shadow(0 0 22px rgba(34,211,238,.55))}
+  .logo{font-size:4.4rem;margin:.2rem 0;filter:drop-shadow(0 0 14px rgba(251,191,36,.7))}
+  .deco{font-size:1.9rem;letter-spacing:.5rem;margin:.6rem 0}
+
+  /* Botón dorado */
+  .btn{border:0;border-radius:50px;padding:15px 22px;font-size:1.15rem;font-weight:800;cursor:pointer;color:#241300;width:100%;margin-top:14px;
+    background:linear-gradient(180deg,#fde68a,#fbbf24 55%,#d97706);box-shadow:0 4px 0 #92400e,0 0 18px rgba(251,191,36,.5);letter-spacing:.03rem}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #92400e}
+  .btn.sec{background:rgba(255,255,255,.08);color:var(--txt);box-shadow:none;border:2px solid var(--cian)}
+
+  /* Instrucciones */
+  h2{text-align:center;margin:.6rem 0 .8rem;font-size:1.5rem}
+  h2 span{color:var(--oro)}
+  .panel{border:2px solid var(--cian);border-radius:18px;padding:12px 14px;margin:10px 0;background:rgba(10,15,74,.6);box-shadow:0 0 14px rgba(34,211,238,.35),inset 0 0 14px rgba(168,85,247,.25)}
+  .regla{display:flex;gap:12px;align-items:center}
+  .regla .ic{font-size:2.3rem}
+  .regla b{color:var(--cian)}
+  .tag{display:inline-block;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#241300;font-weight:800;font-size:.95rem;padding:4px 14px;border-radius:50px;margin:0 auto 8px}
+  .coms{display:flex;gap:6px;text-align:center}
+  .coms>div{flex:1;font-size:.78rem;line-height:1.3;padding:0 4px}
+  .coms>div+div{border-left:1px solid rgba(34,211,238,.5)}
+  .cir{width:62px;height:62px;margin:0 auto 8px;border-radius:50%;border:3px solid var(--cian);display:grid;place-items:center;
+    font-weight:800;font-size:1.05rem;background:radial-gradient(circle,#1b2a9a,#0a0f4a);box-shadow:0 0 12px rgba(34,211,238,.7)}
+
+  /* Barra superior del juego */
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .home{width:46px;height:46px;border-radius:50%;border:2px solid var(--cian);background:rgba(10,15,74,.8);color:#fff;font-size:1.4rem;
+    cursor:pointer;box-shadow:0 0 10px rgba(34,211,238,.6);flex:none}
+  .home:disabled{opacity:.35}
+  .pill{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 13px;font-weight:700;font-size:.9rem;white-space:nowrap}
+  .pill.gold{border-color:var(--oro);color:var(--oro)}
+  .ladder{display:flex;gap:10px;justify-content:center;margin:12px 0 6px}
+  .ladder i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;
+    border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);font-size:.9rem}
+  .ladder i.act{border-color:var(--oro);color:#241300;background:var(--oro);box-shadow:0 0 12px var(--oro)}
+  .ladder i.ok{background:var(--ok);border-color:#86efac}
+  .ladder i.mal{background:var(--mal);border-color:#fca5a5}
+  .img{font-size:3rem;text-align:center;margin:2px 0}
+  .qbox{--c:22px;margin:4px 0 10px}
+  .qbox .in{padding:16px 30px;font-size:1.08rem;font-weight:700;line-height:1.35;text-align:center;min-height:96px;display:flex;align-items:center;justify-content:center}
+  .opt{cursor:pointer;margin:7px 0;color:var(--txt);font:inherit;text-align:left}
+  .opt .in{display:flex;gap:10px;align-items:center;padding:12px 26px;font-size:1rem}
+  .opt .l{color:var(--oro);font-weight:800;font-size:1.1rem}
+  .opt.sel{background:linear-gradient(90deg,#fbbf24,#f97316);filter:drop-shadow(0 0 10px #fbbf24)}
+  .opt.sel .in{background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff}
+  .opt.ok{background:#86efac;filter:drop-shadow(0 0 12px #22c55e)}
+  .opt.ok .in{background:linear-gradient(180deg,#22c55e,#15803d)}
+  .opt.mal{background:#fca5a5;filter:drop-shadow(0 0 12px #ef4444)}
+  .opt.mal .in{background:linear-gradient(180deg,#ef4444,#991b1b)}
+  .opt.sel .l,.opt.ok .l,.opt.mal .l{color:#fff}
+  .opt.hide{visibility:hidden}
+  .opt:disabled{cursor:default}
+  .lifes{display:flex;justify-content:space-around;margin-top:auto;padding-top:14px}
+  .life{background:none;border:0;color:var(--txt);cursor:pointer;text-align:center;font-weight:700;font-size:.75rem;position:relative}
+  .life .cir{margin-bottom:4px}
+  .life.ya .cir{border-color:var(--oro);box-shadow:0 0 12px var(--oro)}
+  .life.gastado{cursor:default;opacity:.45}
+  .life.gastado .cir::after{content:"✕";position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:3rem;color:#ef4444;line-height:62px;text-shadow:0 0 6px #000}
+
+  /* Comodines y feedback */
+  .vot{display:flex;justify-content:space-around;align-items:flex-end;height:210px;margin:14px 0 6px;padding:0 6px}
+  .vot>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+  .vot .p{font-weight:800;font-size:1.05rem}
+  .vot .col{width:44px;height:0;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--cian),#2563eb);box-shadow:0 0 10px rgba(34,211,238,.6);transition:height .8s ease}
+  .vot .lt{font-weight:800;color:var(--oro);font-size:1.15rem}
+  .fb{font-size:1.6rem;font-weight:800;text-align:center;margin:14px 0 6px}
+  .fb.ok{color:#86efac}.fb.mal{color:#fca5a5}
+  .big{font-size:3.4rem;font-weight:800;color:var(--oro);text-align:center;margin:.2rem 0;text-shadow:0 0 18px rgba(251,191,36,.7)}
+
+  /* Ventana emergente */
+  #modal{position:fixed;inset:0;background:rgba(3,5,25,.8);display:none;align-items:center;justify-content:center;padding:22px;z-index:9}
+  #modal.on{display:flex}
+  #modal .box{max-width:380px;width:100%;background:linear-gradient(180deg,#1a1478,#0a0f4a);border:2px solid var(--oro);border-radius:20px;padding:20px;text-align:center;box-shadow:0 0 24px rgba(251,191,36,.5)}
+  #modal h3{margin:.2rem 0 .4rem;color:var(--oro);font-size:1.3rem}
+  footer{font-size:.72rem;opacity:.6;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Pantalla 1: Inicio -->
+  <section class="screen center on" id="s-inicio">
+    <img src="logo.png" alt="¿Quién sabe de ciencia?" class="logoimg">
+    <p>¡Bienvenido! Pon a prueba tus conocimientos y descubre la ciencia que está presente en tu vida cotidiana.</p>
+    <div style="width:100%" id="i-btns"></div>
+    <footer>Aplicación educativa basada en la gamificación · Ciencias Naturales, grado sexto</footer>
+  </section>
+
+  <!-- Pantalla 2: Instrucciones -->
+  <section class="screen" id="s-instr">
+    <div class="top"><button class="home" data-home="1" aria-label="Volver al inicio">🏠</button><span></span></div>
+    <h2>Conoce las reglas del <span>desafío</span></h2>
+    <div class="panel regla"><div class="ic">🎯</div><div>Responde <b>cuatro preguntas</b> sobre ciencia y tecnología. Cada respuesta correcta te permitirá acumular puntos (100 por acierto).</div></div>
+    <div class="panel" style="text-align:center">
+      <span class="tag">Tus comodines</span>
+      <div class="coms">
+        <div><div class="cir">50:50</div><b style="color:var(--oro)">50/50</b><br>Elimina dos opciones incorrectas y te deja solo dos respuestas.</div>
+        <div><div class="cir">👥</div><b style="color:var(--oro)">Pregunta al público</b><br>Consulta la opinión del público mediante una votación.</div>
+        <div><div class="cir">💡</div><b style="color:var(--oro)">Pista científica</b><br>Recibe una orientación con información clave.</div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:.9rem">Cada comodín se puede usar <b>una sola vez</b> en todo el juego.</p>
+    <button class="btn" id="b-empezar" style="margin-top:auto">INICIAR JUEGO ▶</button>
+  </section>
+
+  <!-- Pantalla 3: Concurso -->
+  <section class="screen" id="s-juego">
+    <div class="top">
+      <button class="home" data-home="1" id="g-home" aria-label="Volver al inicio">🏠</button>
+      <span class="pill" id="g-num">Pregunta 1 de 4</span>
+      <span class="pill gold" id="g-pts">⭐ 0 pts</span>
+    </div>
+    <div class="ladder" id="g-lad"></div>
+    <div class="img" id="g-img"></div>
+    <div class="hex qbox"><span class="in" id="g-q"></span></div>
+    <div id="g-opts"></div>
+    <div class="lifes">
+      <button class="life" id="l-5050"><div class="cir">50:50</div>50/50</button>
+      <button class="life" id="l-pub"><div class="cir">👥</div>Público</button>
+      <button class="life" id="l-pista"><div class="cir">💡</div>Pista</button>
+    </div>
+  </section>
+
+  <!-- Pantalla 4: Comodines -->
+  <section class="screen" id="s-com">
+    <div class="top"><button class="home" data-home="1" aria-label="Volver al inicio">🏠</button><span></span></div>
+    <h2 id="c-titulo">Necesito ayuda</h2>
+    <div id="c-cuerpo"></div>
+    <button class="btn" id="b-volver" style="margin-top:auto">VOLVER AL CONCURSO</button>
+  </section>
+
+  <!-- Pantalla 5: Retroalimentación -->
+  <section class="screen" id="s-fb">
+    <div class="top"><button class="home" data-home="1" aria-label="Volver al inicio">🏠</button><span class="pill gold" id="f-pts"></span></div>
+    <div class="fb" id="f-msg"></div>
+    <div class="panel" id="f-exp"></div>
+    <p id="f-sub" style="text-align:center"></p>
+    <button class="btn" id="b-sig" style="margin-top:auto">SIGUIENTE PREGUNTA ▶</button>
+  </section>
+
+  <!-- Pantalla 6: Resultados -->
+  <section class="screen center" id="s-res">
+    <div class="logo">🏆</div>
+    <h2>¿Cómo te fue?</h2>
+    <div class="big" id="r-pts"></div>
+    <p id="r-sub"></p>
+    <div class="ladder" id="r-lad"></div>
+    <div class="panel" id="r-msg"></div>
+    <button class="btn" id="b-otra">JUGAR NUEVAMENTE</button>
+    <button class="btn sec" id="b-ini">IR AL INICIO</button>
+  </section>
+</div>
+
+<div id="modal"><div class="box"><h3 id="m-t"></h3><p id="m-p"></p><button class="btn" id="m-1"></button><button class="btn sec" id="m-2"></button></div></div>
+
+<script>
+(function(){
+  /* dif: facil | media | dificil  → controla la votación del público */
+  var PREGUNTAS = [
+    { dif:"facil", img:"🧊☀️", q:"Dejas un cubo de hielo sobre la mesa en un día caluroso y, después de un rato, ves un charco de agua. ¿Qué cambio de estado ocurrió?",
+      op:["Evaporación","Fusión","Condensación","Solidificación"], ok:1,
+      pista:"Piensa en el paso de sólido a líquido por efecto del calor.",
+      exp:"Se llama fusión: el hielo (sólido) recibe calor del ambiente y se convierte en agua líquida." },
+    { dif:"media", img:"🧍🔦", q:"Por la tarde ves tu sombra en el patio del colegio. ¿Por qué se forma la sombra?",
+      op:["Porque la luz se apaga detrás de ti","Porque tu cuerpo bloquea la luz, que viaja en línea recta","Porque la luz rebota y vuelve al Sol","Porque tu cuerpo produce oscuridad"], ok:1,
+      pista:"Tu cuerpo no deja pasar la luz. ¿Cómo viaja la luz: en línea recta o en curvas?",
+      exp:"La luz viaja en línea recta. Como tu cuerpo es opaco, no deja pasarla y detrás de ti queda una zona sin luz directa: la sombra." },
+    { dif:"media", img:"🔌🧵", q:"Los cables de la casa están cubiertos por plástico. ¿Para qué sirve esa cubierta?",
+      op:["Para que la electricidad viaje más rápido","Para que el cable brille","Porque el plástico es aislante y evita que la corriente pase a las personas","Para que el cable pese menos"], ok:2,
+      pista:"Hay materiales que dejan pasar la corriente (conductores) y otros que no (aislantes).",
+      exp:"El plástico es un material aislante: no deja pasar la corriente eléctrica. El metal de adentro conduce y el plástico protege a las personas de una descarga." },
+    { dif:"dificil", img:"💡🔥", q:"Una bombilla incandescente (de las antiguas) se calienta mucho cuando está encendida. ¿Qué nos indica esto?",
+      op:["Que la energía eléctrica se transforma solo en luz","Que la energía eléctrica se destruye","Que parte de la energía eléctrica se transforma en luz y otra parte en calor","Que la bombilla produce energía nueva"], ok:2,
+      pista:"La energía no se crea ni se destruye, solo se transforma. Piensa en qué más, además de luz, sientes al acercar la mano.",
+      exp:"La energía se transforma: la energía eléctrica se convierte en energía luminosa y también en energía térmica (calor). Por eso las bombillas incandescentes se calientan." }
+  ];
+  var LET = ["A","B","C","D"], CLAVE = "quiensabe_partida_v1";
+  var $ = function(id){return document.getElementById(id)};
+  var st = null, memoria = null, bloqueado = false;
+
+  /* ---------- Guardado de partida (localStorage con respaldo en memoria) ---------- */
+  function guardar(){ var s=JSON.stringify(st); memoria=s; try{ localStorage.setItem(CLAVE,s); }catch(e){} }
+  function borrar(){ memoria=null; try{ localStorage.removeItem(CLAVE); }catch(e){} }
+  function leer(){
+    var s=null; try{ s=localStorage.getItem(CLAVE); }catch(e){}
+    if(!s) s=memoria;
+    if(!s) return null;
+    try{ var o=JSON.parse(s); if(o && typeof o.i==="number" && o.res && o.res.length<=PREGUNTAS.length) return o; }catch(e){}
+    return null;
+  }
+  function nuevo(){ st={i:0,pts:0,aciertos:0,res:[],c5050:null,pub:null,pista:null}; guardar(); }
+
+  function ver(id){ var s=document.querySelectorAll(".screen"); for(var k=0;k<s.length;k++) s[k].classList.remove("on"); $(id).classList.add("on"); window.scrollTo(0,0); }
+
+  /* ---------- Ventana emergente ---------- */
+  function modal(t,p,b1,f1,b2,f2){
+    $("m-t").textContent=t; $("m-p").textContent=p; $("m-1").textContent=b1; $("m-2").textContent=b2;
+    $("m-1").onclick=function(){$("modal").classList.remove("on"); if(f1)f1();};
+    $("m-2").onclick=function(){$("modal").classList.remove("on"); if(f2)f2();};
+    $("modal").classList.add("on");
+  }
+
+  /* ---------- Inicio ---------- */
+  function pintaInicio(){
+    var g=leer(), h="";
+    if(g){
+      var pregunta = Math.min(g.res.length>g.i ? g.i+1 : g.i+1, PREGUNTAS.length);
+      h+='<button class="btn" id="b-cont">CONTINUAR PARTIDA ▶</button>';
+      h+='<p style="font-size:.9rem;margin:6px 0 0">Pregunta '+pregunta+' de '+PREGUNTAS.length+' · '+g.pts+' puntos</p>';
+      h+='<button class="btn sec" id="b-nueva">NUEVA PARTIDA</button>';
+    } else {
+      h+='<button class="btn" id="b-nueva">COMENZAR ▶</button>';
+    }
+    $("i-btns").innerHTML=h;
+    if($("b-cont")) $("b-cont").onclick=continuar;
+    $("b-nueva").onclick=function(){
+      if(leer()) modal("¿Nueva partida?","Se perderá la partida que tienes guardada.","EMPEZAR DE NUEVO",function(){borrar();ver("s-instr");},"CANCELAR");
+      else ver("s-instr");
+    };
+    ver("s-inicio");
+  }
+  function irInicio(){ pintaInicio(); }
+  function pedirSalir(){
+    if(bloqueado) return;
+    modal("¿Salir al inicio?","Tu partida se guarda y podrás continuarla cuando quieras.","SEGUIR JUGANDO",null,"SALIR AL INICIO",irInicio);
+  }
+
+  /* ---------- Juego ---------- */
+  function pintaEscalera(el,fin){
+    var h="";
+    for(var k=0;k<PREGUNTAS.length;k++){
+      var c="";
+      if(k<st.res.length) c=st.res[k]?"ok":"mal"; else if(!fin && k===st.i) c="act";
+      h+='<i class="'+c+'">'+(k+1)+'</i>';
+    }
+    el.innerHTML=h;
+  }
+  function pintaPregunta(){
+    var p=PREGUNTAS[st.i]; bloqueado=false;
+    $("g-num").textContent="Pregunta "+(st.i+1)+" de "+PREGUNTAS.length;
+    $("g-pts").textContent="⭐ "+st.pts+" pts";
+    pintaEscalera($("g-lad"));
+    $("g-img").textContent=p.img;
+    $("g-q").textContent=p.q;
+    var h="";
+    for(var k=0;k<4;k++) h+='<button class="hex opt" data-k="'+k+'"><span class="in"><span class="l">'+LET[k]+':</span><span>'+p.op[k]+'</span></span></button>';
+    $("g-opts").innerHTML=h;
+    var b=$("g-opts").querySelectorAll(".opt");
+    for(var j=0;j<b.length;j++) b[j].onclick=function(){responder(+this.getAttribute("data-k"))};
+    if(st.c5050 && st.c5050.q===st.i) st.c5050.o.forEach(function(x){ b[x].classList.add("hide"); b[x].disabled=true; });
+    estadoComodines();
+    ver("s-juego");
+  }
+  function estadoComodines(){
+    [["l-5050","c5050"],["l-pub","pub"],["l-pista","pista"]].forEach(function(par){
+      var el=$(par[0]), u=st[par[1]];
+      el.className="life"+(u? (u.q===st.i?" ya":" gastado") : "");
+      el.disabled = !!(u && u.q!==st.i);
+    });
+  }
+
+  function responder(k){
+    if(bloqueado) return; bloqueado=true;
+    var p=PREGUNTAS[st.i], bien=(k===p.ok);
+    var b=$("g-opts").querySelectorAll(".opt");
+    for(var j=0;j<b.length;j++) b[j].disabled=true;
+    b[k].classList.add("sel");
+    setTimeout(function(){
+      b[k].classList.remove("sel");
+      b[p.ok].classList.add("ok"); if(!bien) b[k].classList.add("mal");
+      if(bien){ st.pts+=100; st.aciertos++; }
+      st.res.push(bien); guardar();
+      $("g-pts").textContent="⭐ "+st.pts+" pts";
+      pintaEscalera($("g-lad"));
+      setTimeout(function(){ mostrarFb(bien); },1300);
+    },1400);
+  }
+  function mostrarFb(bien){
+    var p=PREGUNTAS[st.i]; bloqueado=false;
+    $("f-pts").textContent="⭐ "+st.pts+" pts";
+    $("f-msg").className="fb "+(bien?"ok":"mal");
+    $("f-msg").textContent = bien ? "¡Respuesta correcta! 🎉" : "¡Vamos a aprender! 📚";
+    $("f-exp").innerHTML="<b style='color:var(--oro)'>La respuesta era: "+LET[p.ok]+") "+p.op[p.ok]+"</b><br><br>"+p.exp;
+    $("f-sub").textContent="Llevas "+st.aciertos+" de "+(st.i+1)+" correctas · "+st.pts+" puntos";
+    $("b-sig").textContent=(st.i===PREGUNTAS.length-1)?"VER MIS RESULTADOS ▶":"SIGUIENTE PREGUNTA ▶";
+    ver("s-fb");
+  }
+  function siguiente(){
+    if(st.i===PREGUNTAS.length-1) resultados();
+    else { st.i++; guardar(); pintaPregunta(); }
+  }
+  function continuar(){
+    st=leer(); if(!st){ pintaInicio(); return; }
+    if(st.res.length>st.i) mostrarFb(st.res[st.i]); else pintaPregunta();
+  }
+
+  /* ---------- Comodines ---------- */
+  function usa5050(){
+    if(bloqueado) return;
+    var p=PREGUNTAS[st.i];
+    if(!st.c5050){
+      var malas=[0,1,2,3].filter(function(x){return x!==p.ok}).sort(function(){return Math.random()-.5});
+      st.c5050={q:st.i,o:[malas[0],malas[1]]}; guardar();
+      var b=$("g-opts").querySelectorAll(".opt");
+      st.c5050.o.forEach(function(x){ b[x].classList.add("hide"); b[x].disabled=true; });
+    }
+    estadoComodines();
+    $("c-titulo").textContent="🎯 50/50";
+    $("c-cuerpo").innerHTML='<div class="panel">Se eliminaron <b style="color:var(--oro)">dos opciones incorrectas</b>. ¡Ahora solo quedan dos respuestas!</div>';
+    ver("s-com");
+  }
+  function usaPista(){
+    if(bloqueado) return;
+    if(!st.pista){ st.pista={q:st.i}; guardar(); }
+    estadoComodines();
+    $("c-titulo").textContent="💡 Pista científica";
+    $("c-cuerpo").innerHTML='<div class="panel">'+PREGUNTAS[st.i].pista+'</div>';
+    ver("s-com");
+  }
+
+  /* Público simulado: la respuesta correcta siempre lidera,
+     pero en preguntas difíciles otra opción queda muy cerca. */
+  function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+  function reparte(total,pesos){
+    var s=pesos.reduce(function(a,b){return a+b},0);
+    var r=pesos.map(function(w){return Math.floor(total*w/s)});
+    var falta=total-r.reduce(function(a,b){return a+b},0);
+    var m=0; for(var k=1;k<r.length;k++) if(pesos[k]>pesos[m]) m=k;
+    r[m]+=falta; return r;
+  }
+  function publico(dif,ok,activas){
+    var otras=activas.filter(function(x){return x!==ok}).sort(function(){return Math.random()-.5});
+    var res=[0,0,0,0], pc;
+    if(activas.length===2){
+      pc={facil:rnd(78,88),media:rnd(62,72),dificil:rnd(51,56)}[dif];
+      res[ok]=pc; res[otras[0]]=100-pc;
+    } else if(dif==="dificil"){
+      pc=rnd(38,46); var cerca=pc-rnd(1,6), resto=100-pc-cerca;
+      var rr=reparte(resto,[Math.random()+.2,Math.random()+.2]);
+      res[ok]=pc; res[otras[0]]=cerca; res[otras[1]]=rr[0]; res[otras[2]]=rr[1];
+    } else {
+      pc=(dif==="facil")?rnd(68,82):rnd(50,62);
+      var w=otras.map(function(){return Math.random()+.5}); if(dif==="media") w[0]+=1.5;
+      var rp=reparte(100-pc,w);
+      res[ok]=pc; otras.forEach(function(x,k){res[x]=rp[k]});
+    }
+    return res;
+  }
+  function usaPublico(){
+    if(bloqueado) return;
+    var p=PREGUNTAS[st.i];
+    if(!st.pub){
+      var act=[0,1,2,3].filter(function(x){return !(st.c5050 && st.c5050.q===st.i && st.c5050.o.indexOf(x)>-1)});
+      st.pub={q:st.i,r:publico(p.dif,p.ok,act)}; guardar();
+    }
+    estadoComodines();
+    $("c-titulo").textContent="👥 El público votó";
+    var h='<div class="panel"><div class="vot">';
+    for(var k=0;k<4;k++) h+='<div><span class="p">'+st.pub.r[k]+'%</span><span class="col" data-h="'+st.pub.r[k]+'"></span><span class="lt">'+LET[k]+'</span></div>';
+    h+='</div></div>';
+    $("c-cuerpo").innerHTML=h;
+    ver("s-com");
+    setTimeout(function(){ var c=document.querySelectorAll("#c-cuerpo .col"); for(var j=0;j<c.length;j++) c[j].style.height=(c[j].getAttribute("data-h")*1.55)+"px"; },60);
+  }
+
+  /* ---------- Resultados ---------- */
+  function resultados(){
+    $("r-pts").textContent=st.pts+" pts";
+    $("r-sub").textContent=st.aciertos+" respuestas correctas de "+PREGUNTAS.length;
+    pintaEscalera($("r-lad"),true);
+    var m;
+    if(st.aciertos===4) m="🏆 ¡Excelente! Eres un verdadero científico. Lograste el desafío completo.";
+    else if(st.aciertos===3) m="🎉 ¡Muy bien! Alcanzaste el resultado esperado (3 de 4). Repasa la pregunta que fallaste.";
+    else m="📚 ¡Sigue explorando! Repasa las explicaciones y vuelve a intentarlo para alcanzar al menos 3 de 4.";
+    $("r-msg").textContent=m;
+    borrar();
+    ver("s-res");
+  }
+
+  /* ---------- Eventos ---------- */
+  $("b-empezar").onclick=function(){nuevo();pintaPregunta()};
+  $("l-5050").onclick=usa5050;
+  $("l-pub").onclick=usaPublico;
+  $("l-pista").onclick=usaPista;
+  $("b-volver").onclick=function(){ver("s-juego")};
+  $("b-sig").onclick=siguiente;
+  $("b-otra").onclick=function(){nuevo();pintaPregunta()};
+  $("b-ini").onclick=irInicio;
+  var hs=document.querySelectorAll("[data-home]");
+  for(var h=0;h<hs.length;h++) hs[h].onclick=function(){
+    if($("s-instr").classList.contains("on")) irInicio(); else pedirSalir();
+  };
+  window.QSC={publico:publico};
+  pintaInicio();
+
+  if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+})();
+</script>
+</body>
+</html>
