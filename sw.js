@@ -1,4 +1,4 @@
-var CACHE = "quiensabe-v3";
+var CACHE = "quiensabe-v4";
 var ARCHIVOS = ["./", "./index.html", "./manifest.json", "./logo.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }));

@@ -112,6 +112,8 @@
   #modal.on{display:flex}
   #modal .box{max-width:380px;width:100%;background:linear-gradient(180deg,#1a1478,#0a0f4a);border:2px solid var(--oro);border-radius:20px;padding:20px;text-align:center;box-shadow:0 0 24px rgba(251,191,36,.5)}
   #modal h3{margin:.2rem 0 .4rem;color:var(--oro);font-size:1.3rem}
+  #mute{position:fixed;top:12px;right:max(12px,calc(50% - 248px));z-index:6;width:42px;height:42px;border-radius:50%;border:2px solid var(--cian);background:rgba(10,15,74,.85);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 0 10px rgba(34,211,238,.6)}
+  #app{padding-top:64px}
   footer{font-size:.72rem;opacity:.6;text-align:center;margin-top:14px}
 </style>
 </head>
@@ -191,16 +193,34 @@
   </section>
 </div>
 
+<button id="mute" aria-label="Sonido">🔊</button>
 <div id="modal"><div class="box"><h3 id="m-t"></h3><p id="m-p"></p><button class="btn" id="m-1"></button><button class="btn sec" id="m-2"></button></div></div>
 
 <script>
 (function(){
-  /* dif: facil | media | dificil  → controla la votación del público */
-  var PREGUNTAS = [
+  /* Banco de 15 preguntas. dif: facil | media | dificil. ok = índice de la correcta en "op" (se baraja al jugar). */
+  var BANCO = [
     { dif:"facil", img:"🧊☀️", q:"Dejas un cubo de hielo sobre la mesa en un día caluroso y, después de un rato, ves un charco de agua. ¿Qué cambio de estado ocurrió?",
       op:["Evaporación","Fusión","Condensación","Solidificación"], ok:1,
       pista:"Piensa en el paso de sólido a líquido por efecto del calor.",
       exp:"Se llama fusión: el hielo (sólido) recibe calor del ambiente y se convierte en agua líquida." },
+    { dif:"facil", img:"🌞", q:"¿Cuál de estos es una fuente natural de luz?",
+      op:["Un espejo","Una linterna","El Sol","Una pantalla apagada"], ok:2,
+      pista:"La luz natural no la fabrica una persona. Piensa en la estrella más cercana a la Tierra.",
+      exp:"El Sol produce su propia luz, por eso es una fuente natural. La linterna es una fuente artificial y el espejo solo refleja la luz que recibe." },
+    { dif:"facil", img:"⚡🔩", q:"¿Cuál de estos materiales es un buen conductor de la electricidad?",
+      op:["Madera","Cobre","Plástico","Vidrio"], ok:1,
+      pista:"Los metales dejan pasar fácilmente la corriente eléctrica.",
+      exp:"El cobre es un metal y deja pasar la corriente, por eso los cables llevan cobre por dentro. La madera, el plástico y el vidrio son aislantes." },
+    { dif:"facil", img:"🔋", q:"¿Qué tipo de energía almacena una pila?",
+      op:["Energía sonora","Energía eólica","Energía luminosa","Energía química"], ok:3,
+      pista:"Dentro de la pila hay sustancias que reaccionan entre sí y producen electricidad.",
+      exp:"Las pilas almacenan energía química, que se transforma en energía eléctrica cuando las conectas a un aparato." },
+    { dif:"facil", img:"🚗👋", q:"Si empujas un carrito de juguete que está quieto, ¿qué hace que empiece a moverse?",
+      op:["La luz","Una fuerza","La temperatura","El sonido"], ok:1,
+      pista:"Para cambiar el movimiento de un objeto hay que empujarlo o jalarlo.",
+      exp:"Un empujón es una fuerza. Las fuerzas pueden poner un objeto en movimiento, detenerlo o cambiar su dirección." },
+
     { dif:"media", img:"🧍🔦", q:"Por la tarde ves tu sombra en el patio del colegio. ¿Por qué se forma la sombra?",
       op:["Porque la luz se apaga detrás de ti","Porque tu cuerpo bloquea la luz, que viaja en línea recta","Porque la luz rebota y vuelve al Sol","Porque tu cuerpo produce oscuridad"], ok:1,
       pista:"Tu cuerpo no deja pasar la luz. ¿Cómo viaja la luz: en línea recta o en curvas?",
@@ -209,30 +229,180 @@
       op:["Para que la electricidad viaje más rápido","Para que el cable brille","Porque el plástico es aislante y evita que la corriente pase a las personas","Para que el cable pese menos"], ok:2,
       pista:"Hay materiales que dejan pasar la corriente (conductores) y otros que no (aislantes).",
       exp:"El plástico es un material aislante: no deja pasar la corriente eléctrica. El metal de adentro conduce y el plástico protege a las personas de una descarga." },
+    { dif:"media", img:"🥤💧", q:"Al sacar una botella muy fría de la nevera, se forman gotas de agua por fuera. ¿Qué cambio de estado ocurrió?",
+      op:["Evaporación","Fusión","Condensación","Sublimación"], ok:2,
+      pista:"El vapor de agua del aire toca una superficie fría. ¿Se vuelve líquido o sólido?",
+      exp:"Es condensación: el vapor de agua del aire se enfría al tocar la botella fría y pasa a estado líquido, formando gotas." },
+    { dif:"media", img:"🌊⚡", q:"En una represa hidroeléctrica, ¿qué transformación de energía ocurre?",
+      op:["La energía del agua en movimiento se transforma en energía eléctrica","La energía eléctrica se transforma en agua","La energía solar se transforma en sonido","La energía química se transforma en luz"], ok:0,
+      pista:"El agua que cae mueve unas turbinas conectadas a un generador.",
+      exp:"El agua en movimiento hace girar las turbinas y el generador transforma ese movimiento en energía eléctrica." },
+    { dif:"media", img:"🚲", q:"Un ciclista deja de pedalear y la bicicleta tarda en detenerse. ¿Qué explica que siga moviéndose un rato?",
+      op:["La luz que empuja la bicicleta","La bicicleta crea energía nueva","La inercia: los cuerpos tienden a mantener su movimiento","Los cuerpos quietos no tienen peso"], ok:2,
+      pista:"Un cuerpo en movimiento tiende a seguir moviéndose hasta que una fuerza lo detiene.",
+      exp:"Es la inercia: los cuerpos tienden a conservar su movimiento. La bicicleta se detiene poco a poco porque el rozamiento con el piso y el aire la frenan." },
+    { dif:"media", img:"🥛✏️", q:"Un lápiz dentro de un vaso con agua parece quebrado. ¿Qué fenómeno de la luz lo explica?",
+      op:["Una sombra","La refracción","Un eclipse","La combustión"], ok:1,
+      pista:"La luz cambia de dirección cuando pasa de un material a otro, como del aire al agua.",
+      exp:"Se llama refracción: la luz cambia de dirección al pasar del aire al agua, por eso el lápiz se ve doblado." },
+
     { dif:"dificil", img:"💡🔥", q:"Una bombilla incandescente (de las antiguas) se calienta mucho cuando está encendida. ¿Qué nos indica esto?",
       op:["Que la energía eléctrica se transforma solo en luz","Que la energía eléctrica se destruye","Que parte de la energía eléctrica se transforma en luz y otra parte en calor","Que la bombilla produce energía nueva"], ok:2,
       pista:"La energía no se crea ni se destruye, solo se transforma. Piensa en qué más, además de luz, sientes al acercar la mano.",
-      exp:"La energía se transforma: la energía eléctrica se convierte en energía luminosa y también en energía térmica (calor). Por eso las bombillas incandescentes se calientan." }
+      exp:"La energía se transforma: la energía eléctrica se convierte en energía luminosa y también en energía térmica (calor). Por eso las bombillas incandescentes se calientan." },
+    { dif:"dificil", img:"🔋💡", q:"Un bombillo conectado con un solo cable a una pila nueva no enciende. ¿Por qué?",
+      op:["Porque la pila nueva no tiene energía química","Porque los cables producen oscuridad","Porque la luz no puede viajar por los cables","Porque el circuito está abierto y la corriente no tiene un camino completo"], ok:3,
+      pista:"Para que circule la corriente, el recorrido debe ser un camino cerrado que salga de la pila y regrese a ella.",
+      exp:"Un circuito necesita un camino completo y cerrado. Con un solo cable el circuito está abierto y la corriente no puede circular, por eso el bombillo no enciende." },
+    { dif:"dificil", img:"🙌🔥", q:"Al frotar tus manos rápidamente sientes calor. ¿Qué transformación de energía ocurrió?",
+      op:["La energía eléctrica se transforma en luz","La energía del movimiento se transforma en calor por la fricción","Se crea energía nueva de la nada","El frío del ambiente se transforma en calor"], ok:1,
+      pista:"Al frotar hay rozamiento (fricción) entre las manos. ¿Qué siente tu piel?",
+      exp:"Con la fricción, la energía del movimiento de tus manos se transforma en energía térmica (calor). La energía no se crea de la nada: se transforma." },
+    { dif:"dificil", img:"🍲♨️", q:"Sobre una olla con agua hirviendo ves una \"nube blanca\". ¿Qué es en realidad esa nube?",
+      op:["Vapor de agua, que se ve porque es un gas","Humo del agua quemada","Pequeñas gotas de agua líquida formadas por condensación del vapor","Hielo que se forma por el calor"], ok:2,
+      pista:"El vapor de agua, por sí solo, es un gas transparente que no se ve.",
+      exp:"El vapor de agua es invisible. Lo que ves son gotitas de agua líquida que se forman cuando el vapor se enfría y se condensa al salir de la olla." }
   ];
-  var LET = ["A","B","C","D"], CLAVE = "quiensabe_partida_v1";
+  var TOTAL = 4, LET = ["A","B","C","D"], CLAVE = "quiensabe_partida_v2", PREV = "quiensabe_prev_v2";
   var $ = function(id){return document.getElementById(id)};
   var st = null, memoria = null, bloqueado = false;
+  function mezcla(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;} return a; }
 
-  /* ---------- Guardado de partida (localStorage con respaldo en memoria) ---------- */
+  /* ========== Música y sonidos (sintetizados en el propio navegador, sin archivos) ========== */
+  var AU = (function(){
+    var ctx=null, master=null, mode="none", timer=null, next=0, step=0, drone=null, mute=false;
+    try{ mute = localStorage.getItem("quiensabe_mute")==="1"; }catch(e){}
+    function init(){
+      if(ctx) return true;
+      var C=window.AudioContext||window.webkitAudioContext; if(!C) return false;
+      try{ ctx=new C(); master=ctx.createGain(); master.gain.value=mute?0:0.5; master.connect(ctx.destination); }catch(e){ ctx=null; return false; }
+      return true;
+    }
+    function nota(f,t,dur,tipo,vol,lp,att){
+      var o=ctx.createOscillator(), g=ctx.createGain(); o.type=tipo; o.frequency.value=f;
+      if(lp){ var fl=ctx.createBiquadFilter(); fl.type="lowpass"; fl.frequency.value=lp; o.connect(fl); fl.connect(g); } else o.connect(g);
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+(att||0.01)); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      g.connect(master); o.start(t); o.stop(t+dur+0.05);
+    }
+    function bombo(t,v){
+      var o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine";
+      o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(42,t+0.18);
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+0.35);
+    }
+    var bajoA=[65.41,65.41,65.41,65.41,65.41,65.41,69.30,65.41], bajoB=[65.41,65.41,65.41,65.41,58.27,58.27,69.30,65.41];
+    var arp=[261.63,311.13,392,523.25,392,311.13,261.63,196];
+    function tocaTension(s,t){
+      var b=s%32;
+      if(b%2===0){ var arr=b<16?bajoA:bajoB; nota(arr[(b%16)>>1],t,0.3,"sawtooth",0.2,330); }
+      if(b%16===0) bombo(t,0.9); if(b%16===3) bombo(t,0.55);
+      if(b===0) nota(523.25,t,1.4,"sine",0.05);
+      if(b===16) nota(554.37,t,1.4,"sine",0.05);
+      if(b%8===4) nota(1568,t,0.09,"square",0.012,3200);
+    }
+    function tocaMenu(s,t){
+      nota(arp[s%8],t,0.9,"triangle",0.12,2200);
+      if(s%8===0) nota(130.81,t,2.6,"sine",0.16);
+    }
+    function paso(){
+      if(!ctx||mode==="none") return;
+      var dur=(mode==="tension")?60/74/4:60/84/2;
+      while(next<ctx.currentTime+0.2){
+        if(mode==="tension") tocaTension(step,next); else tocaMenu(step,next);
+        next+=dur; step++;
+      }
+    }
+    function arrancaDron(){
+      var t=ctx.currentTime, g=ctx.createGain(), fl=ctx.createBiquadFilter(); fl.type="lowpass"; fl.frequency.value=240;
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+1.5);
+      var o1=ctx.createOscillator(), o2=ctx.createOscillator(); o1.type="sawtooth"; o2.type="sawtooth";
+      o1.frequency.value=65.41; o2.frequency.value=98.5;
+      o1.connect(fl); o2.connect(fl); fl.connect(g); g.connect(master); o1.start(t); o2.start(t);
+      drone={g:g,o:[o1,o2]};
+    }
+    function paraDron(){
+      if(!drone) return; var d=drone; drone=null; var t=ctx.currentTime;
+      d.g.gain.cancelScheduledValues(t); d.g.gain.setValueAtTime(d.g.gain.value,t); d.g.gain.linearRampToValueAtTime(0.0001,t+0.4);
+      d.o.forEach(function(o){ try{o.stop(t+0.5);}catch(e){} });
+    }
+
+    return {
+      desbloquear:function(){ if(init() && ctx.state==="suspended") ctx.resume(); },
+      musica:function(m){
+        if(!init()||m===mode) return;
+        mode=m; if(timer){clearInterval(timer);timer=null;} paraDron();
+        if(m==="none") return;
+        next=ctx.currentTime+0.08; step=0; timer=setInterval(paso,50);
+        if(m==="tension") arrancaDron();
+      },
+      sfx:function(n){
+        if(!init()) return; var t=ctx.currentTime+0.02, i;
+        if(n==="sel"){ bombo(t,0.9); nota(110,t,0.5,"triangle",0.15,600); }
+        else if(n==="ok"){ [523.25,659.25,783.99,1046.5].forEach(function(f,k){ nota(f,t+k*0.11,0.6,"triangle",0.22,3000); }); }
+        else if(n==="mal"){
+          var o=ctx.createOscillator(), g=ctx.createGain(), fl=ctx.createBiquadFilter(); o.type="sawtooth"; fl.type="lowpass"; fl.frequency.value=450;
+          o.frequency.setValueAtTime(160,t); o.frequency.exponentialRampToValueAtTime(55,t+0.7);
+          g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.3,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.75);
+          o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t+0.8);
+        }
+        else if(n==="vida"){ [880,1318.5,1760].forEach(function(f,k){ nota(f,t+k*0.07,0.35,"sine",0.12); }); }
+        else if(n==="gana"){ [523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5].forEach(function(f,k){ nota(f,t+k*0.15,0.7,"triangle",0.22,3500); }); }
+        else if(n==="pierde"){ [392,349.23,311.13,261.63].forEach(function(f,k){ nota(f,t+k*0.25,0.6,"triangle",0.2,1800); }); }
+      },
+      alternar:function(){
+        mute=!mute; try{ localStorage.setItem("quiensabe_mute",mute?"1":"0"); }catch(e){}
+        if(init()) master.gain.setTargetAtTime(mute?0:0.5,ctx.currentTime,0.05);
+        return mute;
+      },
+      silenciado:function(){return mute},
+      pausar:function(){ if(ctx&&ctx.state==="running") ctx.suspend(); },
+      seguir:function(){ if(ctx&&ctx.state==="suspended") ctx.resume(); }
+    };
+  })();
+
+  /* ========== Guardado de partida ========== */
   function guardar(){ var s=JSON.stringify(st); memoria=s; try{ localStorage.setItem(CLAVE,s); }catch(e){} }
   function borrar(){ memoria=null; try{ localStorage.removeItem(CLAVE); }catch(e){} }
   function leer(){
     var s=null; try{ s=localStorage.getItem(CLAVE); }catch(e){}
-    if(!s) s=memoria;
-    if(!s) return null;
-    try{ var o=JSON.parse(s); if(o && typeof o.i==="number" && o.res && o.res.length<=PREGUNTAS.length) return o; }catch(e){}
+    if(!s) s=memoria; if(!s) return null;
+    try{
+      var o=JSON.parse(s);
+      if(o && typeof o.i==="number" && o.res && o.pq && o.pq.length===TOTAL && o.res.length<=TOTAL &&
+         o.pq.every(function(e){return BANCO[e.id] && e.ord && e.ord.length===4})) return o;
+    }catch(e){}
     return null;
   }
-  function nuevo(){ st={i:0,pts:0,aciertos:0,res:[],c5050:null,pub:null,pista:null}; guardar(); }
+  /* Sorteo: 1 fácil + 2 medias + 1 difícil, sin repetir las de la partida anterior */
+  function sorteo(prev){
+    function elige(dif,n){
+      var todas=[]; BANCO.forEach(function(q,k){ if(q.dif===dif) todas.push(k); });
+      var libres=todas.filter(function(k){return prev.indexOf(k)<0});
+      var pool=libres.length>=n?libres:todas;
+      return mezcla(pool).slice(0,n);
+    }
+    return elige("facil",1).concat(elige("media",2),elige("dificil",1));
+  }
+  function nuevo(){
+    var prev=[]; try{ prev=JSON.parse(localStorage.getItem(PREV)||"[]"); }catch(e){}
+    var ids=sorteo(prev);
+    try{ localStorage.setItem(PREV,JSON.stringify(ids)); }catch(e){}
+    st={i:0,pts:0,aciertos:0,res:[],pq:ids.map(function(id){return {id:id,ord:mezcla([0,1,2,3])}}),c5050:null,pub:null,pista:null};
+    guardar();
+  }
+  function cur(){
+    var e=st.pq[st.i], q=BANCO[e.id];
+    return { q:q, op:e.ord.map(function(k){return q.op[k]}), ok:e.ord.indexOf(q.ok) };
+  }
 
-  function ver(id){ var s=document.querySelectorAll(".screen"); for(var k=0;k<s.length;k++) s[k].classList.remove("on"); $(id).classList.add("on"); window.scrollTo(0,0); }
+  function ver(id){
+    var s=document.querySelectorAll(".screen"); for(var k=0;k<s.length;k++) s[k].classList.remove("on");
+    $(id).classList.add("on"); window.scrollTo(0,0);
+    if(id==="s-inicio"||id==="s-instr") AU.musica("menu");
+    else if(id==="s-juego"||id==="s-com") AU.musica("tension");
+    else AU.musica("none");
+  }
 
-  /* ---------- Ventana emergente ---------- */
   function modal(t,p,b1,f1,b2,f2){
     $("m-t").textContent=t; $("m-p").textContent=p; $("m-1").textContent=b1; $("m-2").textContent=b2;
     $("m-1").onclick=function(){$("modal").classList.remove("on"); if(f1)f1();};
@@ -240,17 +410,15 @@
     $("modal").classList.add("on");
   }
 
-  /* ---------- Inicio ---------- */
+  /* ========== Inicio ========== */
   function pintaInicio(){
     var g=leer(), h="";
     if(g){
-      var pregunta = Math.min(g.res.length>g.i ? g.i+1 : g.i+1, PREGUNTAS.length);
+      var pregunta=Math.min(g.i+1,TOTAL);
       h+='<button class="btn" id="b-cont">CONTINUAR PARTIDA ▶</button>';
-      h+='<p style="font-size:.9rem;margin:6px 0 0">Pregunta '+pregunta+' de '+PREGUNTAS.length+' · '+g.pts+' puntos</p>';
+      h+='<p style="font-size:.9rem;margin:6px 0 0">Pregunta '+pregunta+' de '+TOTAL+' · '+g.pts+' puntos</p>';
       h+='<button class="btn sec" id="b-nueva">NUEVA PARTIDA</button>';
-    } else {
-      h+='<button class="btn" id="b-nueva">COMENZAR ▶</button>';
-    }
+    } else h+='<button class="btn" id="b-nueva">COMENZAR ▶</button>';
     $("i-btns").innerHTML=h;
     if($("b-cont")) $("b-cont").onclick=continuar;
     $("b-nueva").onclick=function(){
@@ -265,25 +433,24 @@
     modal("¿Salir al inicio?","Tu partida se guarda y podrás continuarla cuando quieras.","SEGUIR JUGANDO",null,"SALIR AL INICIO",irInicio);
   }
 
-  /* ---------- Juego ---------- */
+  /* ========== Juego ========== */
   function pintaEscalera(el,fin){
     var h="";
-    for(var k=0;k<PREGUNTAS.length;k++){
-      var c="";
-      if(k<st.res.length) c=st.res[k]?"ok":"mal"; else if(!fin && k===st.i) c="act";
+    for(var k=0;k<TOTAL;k++){
+      var c=""; if(k<st.res.length) c=st.res[k]?"ok":"mal"; else if(!fin && k===st.i) c="act";
       h+='<i class="'+c+'">'+(k+1)+'</i>';
     }
     el.innerHTML=h;
   }
   function pintaPregunta(){
-    var p=PREGUNTAS[st.i]; bloqueado=false;
-    $("g-num").textContent="Pregunta "+(st.i+1)+" de "+PREGUNTAS.length;
+    var c=cur(); bloqueado=false;
+    $("g-num").textContent="Pregunta "+(st.i+1)+" de "+TOTAL;
     $("g-pts").textContent="⭐ "+st.pts+" pts";
     pintaEscalera($("g-lad"));
-    $("g-img").textContent=p.img;
-    $("g-q").textContent=p.q;
+    $("g-img").textContent=c.q.img;
+    $("g-q").textContent=c.q.q;
     var h="";
-    for(var k=0;k<4;k++) h+='<button class="hex opt" data-k="'+k+'"><span class="in"><span class="l">'+LET[k]+':</span><span>'+p.op[k]+'</span></span></button>';
+    for(var k=0;k<4;k++) h+='<button class="hex opt" data-k="'+k+'"><span class="in"><span class="l">'+LET[k]+':</span><span>'+c.op[k]+'</span></span></button>';
     $("g-opts").innerHTML=h;
     var b=$("g-opts").querySelectorAll(".opt");
     for(var j=0;j<b.length;j++) b[j].onclick=function(){responder(+this.getAttribute("data-k"))};
@@ -294,57 +461,56 @@
   function estadoComodines(){
     [["l-5050","c5050"],["l-pub","pub"],["l-pista","pista"]].forEach(function(par){
       var el=$(par[0]), u=st[par[1]];
-      el.className="life"+(u? (u.q===st.i?" ya":" gastado") : "");
-      el.disabled = !!(u && u.q!==st.i);
+      el.className="life"+(u?(u.q===st.i?" ya":" gastado"):"");
+      el.disabled=!!(u && u.q!==st.i);
     });
   }
-
   function responder(k){
     if(bloqueado) return; bloqueado=true;
-    var p=PREGUNTAS[st.i], bien=(k===p.ok);
+    var c=cur(), bien=(k===c.ok);
     var b=$("g-opts").querySelectorAll(".opt");
     for(var j=0;j<b.length;j++) b[j].disabled=true;
-    b[k].classList.add("sel");
+    b[k].classList.add("sel"); AU.sfx("sel");
     setTimeout(function(){
       b[k].classList.remove("sel");
-      b[p.ok].classList.add("ok"); if(!bien) b[k].classList.add("mal");
+      b[c.ok].classList.add("ok"); if(!bien) b[k].classList.add("mal");
+      AU.musica("none"); AU.sfx(bien?"ok":"mal");
       if(bien){ st.pts+=100; st.aciertos++; }
       st.res.push(bien); guardar();
       $("g-pts").textContent="⭐ "+st.pts+" pts";
       pintaEscalera($("g-lad"));
-      setTimeout(function(){ mostrarFb(bien); },1300);
-    },1400);
+      setTimeout(function(){ mostrarFb(bien); },1500);
+    },1600);
   }
   function mostrarFb(bien){
-    var p=PREGUNTAS[st.i]; bloqueado=false;
+    var c=cur(); bloqueado=false;
     $("f-pts").textContent="⭐ "+st.pts+" pts";
     $("f-msg").className="fb "+(bien?"ok":"mal");
-    $("f-msg").textContent = bien ? "¡Respuesta correcta! 🎉" : "¡Vamos a aprender! 📚";
-    $("f-exp").innerHTML="<b style='color:var(--oro)'>La respuesta era: "+LET[p.ok]+") "+p.op[p.ok]+"</b><br><br>"+p.exp;
+    $("f-msg").textContent=bien?"¡Respuesta correcta! 🎉":"¡Vamos a aprender! 📚";
+    $("f-exp").innerHTML="<b style='color:var(--oro)'>La respuesta era: "+LET[c.ok]+") "+c.op[c.ok]+"</b><br><br>"+c.q.exp;
     $("f-sub").textContent="Llevas "+st.aciertos+" de "+(st.i+1)+" correctas · "+st.pts+" puntos";
-    $("b-sig").textContent=(st.i===PREGUNTAS.length-1)?"VER MIS RESULTADOS ▶":"SIGUIENTE PREGUNTA ▶";
+    $("b-sig").textContent=(st.i===TOTAL-1)?"VER MIS RESULTADOS ▶":"SIGUIENTE PREGUNTA ▶";
     ver("s-fb");
   }
   function siguiente(){
-    if(st.i===PREGUNTAS.length-1) resultados();
-    else { st.i++; guardar(); pintaPregunta(); }
+    if(st.i===TOTAL-1) resultados(); else { st.i++; guardar(); pintaPregunta(); }
   }
   function continuar(){
     st=leer(); if(!st){ pintaInicio(); return; }
     if(st.res.length>st.i) mostrarFb(st.res[st.i]); else pintaPregunta();
   }
 
-  /* ---------- Comodines ---------- */
+  /* ========== Comodines ========== */
   function usa5050(){
     if(bloqueado) return;
-    var p=PREGUNTAS[st.i];
+    var c=cur();
     if(!st.c5050){
-      var malas=[0,1,2,3].filter(function(x){return x!==p.ok}).sort(function(){return Math.random()-.5});
+      var malas=mezcla([0,1,2,3].filter(function(x){return x!==c.ok}));
       st.c5050={q:st.i,o:[malas[0],malas[1]]}; guardar();
       var b=$("g-opts").querySelectorAll(".opt");
       st.c5050.o.forEach(function(x){ b[x].classList.add("hide"); b[x].disabled=true; });
     }
-    estadoComodines();
+    AU.sfx("vida"); estadoComodines();
     $("c-titulo").textContent="🎯 50/50";
     $("c-cuerpo").innerHTML='<div class="panel">Se eliminaron <b style="color:var(--oro)">dos opciones incorrectas</b>. ¡Ahora solo quedan dos respuestas!</div>';
     ver("s-com");
@@ -352,14 +518,11 @@
   function usaPista(){
     if(bloqueado) return;
     if(!st.pista){ st.pista={q:st.i}; guardar(); }
-    estadoComodines();
+    AU.sfx("vida"); estadoComodines();
     $("c-titulo").textContent="💡 Pista científica";
-    $("c-cuerpo").innerHTML='<div class="panel">'+PREGUNTAS[st.i].pista+'</div>';
+    $("c-cuerpo").innerHTML='<div class="panel">'+cur().q.pista+'</div>';
     ver("s-com");
   }
-
-  /* Público simulado: la respuesta correcta siempre lidera,
-     pero en preguntas difíciles otra opción queda muy cerca. */
   function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
   function reparte(total,pesos){
     var s=pesos.reduce(function(a,b){return a+b},0);
@@ -368,8 +531,9 @@
     var m=0; for(var k=1;k<r.length;k++) if(pesos[k]>pesos[m]) m=k;
     r[m]+=falta; return r;
   }
+  /* Público simulado: la correcta siempre lidera; en preguntas difíciles otra opción queda muy cerca. */
   function publico(dif,ok,activas){
-    var otras=activas.filter(function(x){return x!==ok}).sort(function(){return Math.random()-.5});
+    var otras=mezcla(activas.filter(function(x){return x!==ok}));
     var res=[0,0,0,0], pc;
     if(activas.length===2){
       pc={facil:rnd(78,88),media:rnd(62,72),dificil:rnd(51,56)}[dif];
@@ -388,36 +552,36 @@
   }
   function usaPublico(){
     if(bloqueado) return;
-    var p=PREGUNTAS[st.i];
+    var c=cur();
     if(!st.pub){
       var act=[0,1,2,3].filter(function(x){return !(st.c5050 && st.c5050.q===st.i && st.c5050.o.indexOf(x)>-1)});
-      st.pub={q:st.i,r:publico(p.dif,p.ok,act)}; guardar();
+      st.pub={q:st.i,r:publico(c.q.dif,c.ok,act)}; guardar();
     }
-    estadoComodines();
+    AU.sfx("vida"); estadoComodines();
     $("c-titulo").textContent="👥 El público votó";
     var h='<div class="panel"><div class="vot">';
     for(var k=0;k<4;k++) h+='<div><span class="p">'+st.pub.r[k]+'%</span><span class="col" data-h="'+st.pub.r[k]+'"></span><span class="lt">'+LET[k]+'</span></div>';
     h+='</div></div>';
     $("c-cuerpo").innerHTML=h;
     ver("s-com");
-    setTimeout(function(){ var c=document.querySelectorAll("#c-cuerpo .col"); for(var j=0;j<c.length;j++) c[j].style.height=(c[j].getAttribute("data-h")*1.55)+"px"; },60);
+    setTimeout(function(){ var cs=document.querySelectorAll("#c-cuerpo .col"); for(var j=0;j<cs.length;j++) cs[j].style.height=(cs[j].getAttribute("data-h")*1.55)+"px"; },60);
   }
 
-  /* ---------- Resultados ---------- */
+  /* ========== Resultados ========== */
   function resultados(){
     $("r-pts").textContent=st.pts+" pts";
-    $("r-sub").textContent=st.aciertos+" respuestas correctas de "+PREGUNTAS.length;
+    $("r-sub").textContent=st.aciertos+" respuestas correctas de "+TOTAL;
     pintaEscalera($("r-lad"),true);
     var m;
     if(st.aciertos===4) m="🏆 ¡Excelente! Eres un verdadero científico. Lograste el desafío completo.";
     else if(st.aciertos===3) m="🎉 ¡Muy bien! Alcanzaste el resultado esperado (3 de 4). Repasa la pregunta que fallaste.";
     else m="📚 ¡Sigue explorando! Repasa las explicaciones y vuelve a intentarlo para alcanzar al menos 3 de 4.";
     $("r-msg").textContent=m;
-    borrar();
-    ver("s-res");
+    borrar(); ver("s-res");
+    AU.sfx(st.aciertos>=3?"gana":"pierde");
   }
 
-  /* ---------- Eventos ---------- */
+  /* ========== Eventos ========== */
   $("b-empezar").onclick=function(){nuevo();pintaPregunta()};
   $("l-5050").onclick=usa5050;
   $("l-pub").onclick=usaPublico;
@@ -430,9 +594,19 @@
   for(var h=0;h<hs.length;h++) hs[h].onclick=function(){
     if($("s-instr").classList.contains("on")) irInicio(); else pedirSalir();
   };
-  window.QSC={publico:publico};
-  pintaInicio();
+  function iconoSonido(){ $("mute").textContent=AU.silenciado()?"🔇":"🔊"; }
+  $("mute").onclick=function(e){ e.stopPropagation(); AU.desbloquear(); AU.alternar(); iconoSonido(); };
+  iconoSonido();
+  /* El navegador exige un toque del usuario antes de dejar sonar audio */
+  var primero=true;
+  document.addEventListener("click",function(){
+    AU.desbloquear();
+    if(primero){ primero=false; var on=document.querySelector(".screen.on").id; if(on==="s-inicio"||on==="s-instr") AU.musica("menu"); else if(on==="s-juego"||on==="s-com") AU.musica("tension"); }
+  },true);
+  document.addEventListener("visibilitychange",function(){ if(document.hidden) AU.pausar(); else AU.seguir(); });
 
+  window.QSC={publico:publico,sorteo:sorteo,banco:BANCO,mezcla:mezcla};
+  pintaInicio();
   if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 })();
 </script>
